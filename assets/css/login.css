@@ -1,0 +1,17 @@
+*{
+	transition: all 1s ease-in-out;
+}
+body{
+	background-image: linear-gradient(to top, #e6e9f0 0%, #eef1f5 100%);
+}
+#mensaje{
+	transition: all 1s ease-in-out;
+}
+.center_data{
+	margin: 0 auto;
+	display: flex;
+	justify-content: center;
+	align-items:center;
+	height: 100vh;
+	transition: all 1s ease-in-out;
+}
