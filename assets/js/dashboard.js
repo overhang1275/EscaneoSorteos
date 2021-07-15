@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			resultado=json[index].se_escaneo;
 		});
 		if(resultado.includes("SI")){
-			alert("Ya se habia escaneado con anterioridad este folio | Revisa armado");
+			//alert("Ya se habia escaneado con anterioridad este folio | Revisa armado");
 			lockScreen("Boleto escaneado con anterioridad");
 		}
 		if(resultado.includes("NO")){
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			
 		}
 	}else{
-		alert("El folio escaneado no se encuentra en esta cartera | Revisa armado")
+		//alert("El folio escaneado no se encuentra en esta cartera | Revisa armado")
 		lockScreen("Boleto no se encuentra en esta cartera");
 	}
   }
