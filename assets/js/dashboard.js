@@ -62,10 +62,10 @@ type_error.addEventListener('keypress',async (tecla) => {
 	if(tecla.key === 'Enter'){
 		const res =await axios.post('C_Escaneo/unlockScreen',
 		JSON.stringify({
-			token:pass_super.value,
-			type_error:type_error.value,
-			ticket:input_folio_number.value,
-			wallet:input_wallet.value
+			"token":pass_super.value,
+			"type_error":type_error.value,
+			"ticket":input_folio_number.value,
+			"wallet":input_wallet.value
 		}));
 		let datos = res.data;
 		if(datos===1){
@@ -123,7 +123,10 @@ document.addEventListener('DOMContentLoaded', () => {
   async function getTicketsPerWallet() {
 	// do something
 	let rowTableHtml = '';
-	const res = await axios.post('C_Escaneo/getTicketsPerWallet',{wallet:input_wallet.value});//{wallet:'04791'}
+	const res = await axios.post('C_Escaneo/getTicketsPerWallet',
+	JSON.stringify({
+		"wallet":input_wallet.value
+	}));
 	const json = res.data;
 	if(json.includes('wallet completed')){
 		alert("Cartera completa | no puedes escanearla de nuevo");
@@ -172,10 +175,10 @@ document.addEventListener('DOMContentLoaded', () => {
   async function validateScannedTickets(){
 	const modal_title_error= document.getElementById('modal_title_error'); 
 	const res = await axios.post('C_Escaneo/validateScannedTickets',
-	{
-		escaneado:input_folio_number.value,
-		wallet:input_wallet.value
-	});
+	JSON.stringify({
+		"escaneado":input_folio_number.value,
+		"wallet":input_wallet.value
+	}));
 	const json = res.data;
 	if(!json.includes('no found')){
 		let resultado='';
@@ -199,13 +202,13 @@ document.addEventListener('DOMContentLoaded', () => {
 async function updateScannedTickets(){
 	
 	const _MINCONTROL = await axios.post('C_Escaneo/getMinControlTicket',
-	{
-		wallet:input_wallet.value
-	});
+	JSON.stringify({
+		"wallet":input_wallet.value
+	}));
 	const _CONTROL = await axios.post('C_Escaneo/getControlTicket',
-	{
-		folio:input_folio_number.value
-	});
+	JSON.stringify({
+		"folio":input_folio_number.value
+	}));
 
 	if(parseInt(_MINCONTROL.data)<parseInt(_CONTROL.data)||parseInt(_MINCONTROL.data)>parseInt(_CONTROL.data)){
 		//alert("Hubo un error | Verifica el armado de tu cartera, debes escanear en orden");
