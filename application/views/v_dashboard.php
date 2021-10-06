@@ -97,7 +97,7 @@
 				<div class="field">
 					<label class="label">Folio</label>
 					<div class="control">
-						<input id="folio_number" class="input" type="text" placeholder="Escanea el folio del boleto" onkeypress='return event.charCode >= 48 && event.charCode <= 57'>
+						<input id="folio_number" class="input" type="text" placeholder="Escanea el folio del boleto" >
 					</div>
 				</div>
 			</div>
@@ -110,10 +110,10 @@
 				<section class="hero is-primary">
 					<div class="hero-body">
 						<p class="title">
-							Por escanear: 10
+							<!-- Por escanear: 10 -->
 						</p>
 						<p class="subtitle">
-							Escaneados: 1
+							<!-- Escaneados: 1 -->
 						</p>
 					</div>
 				</section>
