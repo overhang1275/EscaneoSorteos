@@ -33,6 +33,14 @@ public function getCountTicketsPerWalletScan($where){
 	$query = $this->db->get('tb_tickets')->row()->scan;
 	return intval($query);
 }
+
+public function existFolioinWallet($boleto,$cartera){
+	$this->db->select('COUNT(boleto) as existe');
+	$this->db->where('boleto', $boleto);
+	$this->db->where('cartera', $cartera);
+	$query = $this->db->get('tb_tickets')->row()->existe;
+	return intval($query);
+}
 public function getCountTicketsPerWallet($where){
 	$this->db->select('COUNT(se_escaneo) as scan');
 	$this->db->where('cartera', $where);
