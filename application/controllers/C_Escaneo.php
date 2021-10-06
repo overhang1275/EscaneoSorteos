@@ -25,47 +25,63 @@ class C_Escaneo extends CI_Controller
 
 		$res = null;
 		$contrasenias = array(
-			"Eddy.m" => "e!6%s5JhqJV#UzWSQ7Y2yxSF5CuPHz",
-			"Victor.a" => "#7Kkpj8rATDfqFk#^%%%fh*QD24!@N",
-			"Tepach" => "7HJ27oxC2^VPUSGHhZsP*h!pawhiX@",
-			"Manzo" => "oy%7t&F@63#Sn#Cr@!f3^Bf9T&!82K",
-			"Carrillo" => "aR&xuChX5pNFSK&x4F2^ESotPMGW6@"
+			"Eddy" => "123",
+			"Victor.a" => "aLbM4R4Vnz4drxtJG5vj77SZHYaErx"
 		);
 
 
-		$data['tipo_error'] = $json_php->{'type_error'};
+		$data['tipo_error'] = $json_php->{'error'};
 		$data['id_usuario'] = $this->session->userdata('uid');
 		$data['cartera_escaneada'] = $json_php->{'wallet'};
-		$data['folio_escaneado'] = $json_php->{'ticket'};
+		$data['folio_escaneado'] = $json_php->ticket;
+		//validar que folio existe en cartera
 
-		if ($data['tipo_error'] == 'daño' || $data['tipo_error'] == 'acomodo' || $data['tipo_error'] == 'vduplicado' || $data['tipo_error'] == 'fduplicado') {
+		$contadorE=$this->M_Escaneo->existFolioinWallet($data['folio_escaneado'],$data['cartera_escaneada']);
 
+		if($contadorE==10){
+			if ($data['tipo_error'] == 'Daño' || $data['tipo_error'] == 'Acomodo' || $data['tipo_error'] == 'VDuplicado' || $data['tipo_error'] == 'FDuplicado') {
+
+				foreach ($contrasenias as $user => $pass) {
+					if ($json_php->{'token'} == $pass) {
+						$res = 1;
+						$data['desbloqueo'] = $user;
+						$this->M_Escaneo->insertErrorData($data);
+	
+						break;
+					} else {
+						$res = 2;
+					}
+				}
+	
+	
+				//si error = daño registrar eb tb_repo y actuatlizar tb_tickets
+				if ($data['tipo_error'] == 'Daño') {
+					$data2['id_usuario'] = $data['id_usuario'];
+					$data2['cartera_solicitada'] = $data['cartera_escaneada'];
+					$data2['folio_disparador'] = $data['folio_escaneado'];
+					$this->M_Escaneo->updateFail($data['cartera_escaneada'], $data['folio_escaneado']);
+					$this->M_Escaneo->insertReposData($data2);
+					$res = 4;
+					$this->sendEmail("Solicito la reposiciones de los boletos\n");
+				}
+			} else {
+				$res = 3;
+			}
+		}else if($contadorE ==0){
 			foreach ($contrasenias as $user => $pass) {
 				if ($json_php->{'token'} == $pass) {
-					$res = 1;
 					$data['desbloqueo'] = $user;
+					$res=1;
 					$this->M_Escaneo->insertErrorData($data);
-
-					break;
-				} else {
+				}
+				else {
 					$res = 2;
 				}
 			}
-
-
-			//si error = daño registrar eb tb_repo y actuatlizar tb_tickets
-			if ($data['tipo_error'] == 'daño') {
-				$data2['id_usuario'] = $data['id_usuario'];
-				$data2['cartera_solicitada'] = $data['cartera_escaneada'];
-				$data2['folio_disparador'] = $data['folio_escaneado'];
-				$this->M_Escaneo->updateFail($data['cartera_escaneada'], $data['folio_escaneado']);
-				$this->M_Escaneo->insertReposData($data2);
-				$res = 4;
-				$this->sendEmail("Solicito la reposiciones de los boletos\n");
-			}
-		} else {
-			$res = 3;
+			
+			
 		}
+		
 
 		echo $res;
 	}
