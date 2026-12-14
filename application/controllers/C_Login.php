@@ -30,7 +30,7 @@ class C_Login extends CI_Controller {
 
 		$fila = $this->M_login->isUser($json_php->user);
 
-		if ($fila != null) {
+		if ($fila != null && $fila->role !== 'no_scan') {
 			$storedPassword = (string) $fila->pass;
 			$plainPassword = (string) $json_php->pass;
 			$validPassword = password_verify($plainPassword, $storedPassword);

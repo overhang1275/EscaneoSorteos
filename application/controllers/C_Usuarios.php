@@ -3,7 +3,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 class C_Usuarios extends CI_Controller
 {
-    private $roles = array('Escaneo', 'Admin', 'supervisor', 'no_scan');
+    private $roles = array('Escaneo', 'Admin', 'supervisor');
 
     public function __construct()
     {

@@ -17,7 +17,7 @@ class C_Reporte extends CI_Controller
     public function index()
     {
 
-        if ($this->session->userdata('tipo') == "Admin") {
+        if (in_array($this->session->userdata('tipo'), array('Admin', 'supervisor'), true)) {
             //redirect(app_url());
             $filterState = $this->getReportFilterState();
             $operators = $filterState['operators'];
@@ -274,6 +274,7 @@ class C_Reporte extends CI_Controller
             $data['clase_css'] = $css;
             $this->load->view('v_report', $data);
         } else {
+            $this->output->set_status_header(403);
             $this->load->view('v_permission_denied');
         }
     }
@@ -284,7 +285,8 @@ class C_Reporte extends CI_Controller
             redirect(app_url());
             return;
         }
-        if ($this->session->userdata('tipo') !== 'Admin') {
+        if (!in_array($this->session->userdata('tipo'), array('Admin', 'supervisor'), true)) {
+            $this->output->set_status_header(403);
             $this->load->view('v_permission_denied');
             return;
         }

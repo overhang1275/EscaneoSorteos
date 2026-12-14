@@ -10,8 +10,16 @@ class C_Escaneo extends CI_Controller
 		parent::__construct();
 
 		if (!$this->session->userdata('login')) {
-			//redirect(app_url());
 			redirect(app_url());
+			return;
+		}
+		if ($this->session->userdata('tipo') === 'supervisor') {
+			redirect(app_url('Reportes'));
+			return;
+		}
+		if (!in_array($this->session->userdata('tipo'), array('Escaneo', 'Admin'), true)) {
+			redirect(app_url());
+			return;
 		}
 	}
 	public function index()
@@ -48,17 +56,19 @@ class C_Escaneo extends CI_Controller
 		$res = 3; // Código por defecto (error)
 
 		if ($contadorE == 10 && in_array($data['tipo_error'], ['Daño', 'Acomodo', 'VDuplicado', 'FDuplicado','Lectura', 'acomodo', 'vduplicado', 'fduplicado','lectura','acomodo'])) {
+			$authorized = false;
 			foreach ($contrasenias as $user => $pass) {
 				if ($json_php->token === $pass) {
 					$data['desbloqueo'] = $user;
 					$this->M_Escaneo->insertErrorData($data);
 					$res = 1;
+					$authorized = true;
 					break;
 				}
 			}
 
-			// Si es error de "Daño", se actualizan registros
-			if ($data['tipo_error'] === 'Daño') {
+			// Solo solicitar reposición después de validar un token.
+			if ($authorized && $data['tipo_error'] === 'Daño') {
 				$data2 = [
 					'id_usuario' => $data['id_usuario'],
 					'cartera_solicitada' => $data['cartera_escaneada'],
@@ -82,67 +92,6 @@ class C_Escaneo extends CI_Controller
 
 		echo json_encode(["status" => $res]);
 	}
-	/*function unlockScreen()
-	{
-		$json_raw = file_get_contents('php://input');
-		$json_php = json_decode($json_raw);
-
-		$res = null;
-		$contrasenias = $this->getSupervisorTokens();
-
-
-		$data['tipo_error'] = $json_php->{'error'};
-		$data['id_usuario'] = $this->session->userdata('uid');
-		$data['cartera_escaneada'] = $json_php->{'wallet'};
-		$data['folio_escaneado'] = $json_php->ticket;
-		//validar que folio existe en cartera
-
-		$contadorE = $this->M_Escaneo->existFolioinWallet($data['folio_escaneado'], $data['cartera_escaneada']);
-
-		if ($contadorE == 10) {
-			if ($data['tipo_error'] == 'Daño' || $data['tipo_error'] == 'Acomodo' || $data['tipo_error'] == 'VDuplicado' || $data['tipo_error'] == 'FDuplicado') {
-
-				foreach ($contrasenias as $user => $pass) {
-					if ($json_php->{'token'} == $pass) {
-						$res = 1;
-						$data['desbloqueo'] = $user;
-						$this->M_Escaneo->insertErrorData($data);
-
-						break;
-					} else {
-						$res = 2;
-					}
-				}
-
-
-				//si error = daño registrar eb tb_repo y actuatlizar tb_tickets
-				if ($data['tipo_error'] == 'Daño') {
-					$data2['id_usuario'] = $data['id_usuario'];
-					$data2['cartera_solicitada'] = $data['cartera_escaneada'];
-					$data2['folio_disparador'] = $data['folio_escaneado'];
-					$this->M_Escaneo->updateFail($data['cartera_escaneada'], $data['folio_escaneado']);
-					$this->M_Escaneo->insertReposData($data2);
-					$res = 4;
-					$this->sendEmail("Solicito la reposiciones de los boletos\n");
-				}
-			} else {
-				$res = 3;
-			}
-		} else if ($contadorE == 0) {
-			foreach ($contrasenias as $user => $pass) {
-				if ($json_php->{'token'} == $pass) {
-					$data['desbloqueo'] = $user;
-					$res = 1;
-					$this->M_Escaneo->insertErrorData($data);
-				} else {
-					$res = 2;
-				}
-			}
-		}
-
-
-		echo $res;
-	}*/
 	private function getSupervisorTokens()
 	{
 		$configuredTokens = getenv('SCANNER_OVERRIDE_TOKENS');
@@ -178,51 +127,59 @@ class C_Escaneo extends CI_Controller
 			echo json_encode(["status" => "error", "message" => "Parámetros inválidos"]);
 			return;
 		}
-		$wallet = $json_php->wallet;
-		// Obtener la cantidad de boletos escaneados y totales
-		$total_ticket_scan = $this->M_Escaneo->getCountTicketsPerWalletScan($wallet);
-		$total_tickets = $this->M_Escaneo->getCountTicketsPerWallet($wallet);
+		$wallet = trim((string) $json_php->wallet);
+		if ($wallet === '' || strlen($wallet) > 15) {
+			echo json_encode(["status" => "error", "message" => "Cartera inválida"]);
+			return;
+		}
 
-		// Si no hay boletos en la cartera, significa que no existe
-		if ($total_tickets === 0) {
+		$tickets = $this->M_Escaneo->getTicketsPerWallet($wallet);
+		if (empty($tickets)) {
 			echo json_encode(["status" => "error", "message" => "No se encontró la cartera", "wallet" => $wallet]);
 			return;
 		}
 
-		// Si todos los boletos han sido escaneados, mostrar mensaje de éxito
-		if ($total_ticket_scan == $total_tickets) {
+		$walletComplete = true;
+		foreach ($tickets as $ticket) {
+			if ($ticket->se_escaneo !== 'SI') {
+				$walletComplete = false;
+				break;
+			}
+		}
+		if ($walletComplete) {
 			echo json_encode(["status" => "success", "message" => "Todos los boletos de la cartera han sido escaneados"]);
 			return;
 		}
 
-		// Obtener los tickets pendientes
-		$query = $this->M_Escaneo->getTicketsPerWallet($wallet);
-
-		// Si hay tickets pendientes, devolverlos en formato JSON
-		if (!empty($query)) {
-			echo json_encode(["status" => "success", "data" => $query]);
-		} else {
-			echo json_encode(["status" => "error", "message" => "No hay boletos pendientes en la cartera", "wallet" => $wallet]);
-		}
+		echo json_encode(["status" => "success", "data" => $tickets]);
 	}
 
-	function validateScannedTickets()
+	public function scanTicket()
 	{
-		$json_raw = file_get_contents('php://input');
-		$json_php = json_decode($json_raw);
-
-		$se_escaneo = $this->M_Escaneo->validateScannedTickets(
-			$json_php->escaneado,
-			$json_php->wallet
-		);
-
-		if (!empty($se_escaneo)) {
-			echo json_encode($se_escaneo);
-		} else {
-			echo json_encode(["status" => "error", "message" => "no found"]);
+		$request = json_decode($this->input->raw_input_stream, true);
+		if (!is_array($request) || !isset($request['wallet'], $request['folio'])) {
+			$this->output->set_status_header(400);
+			$this->output->set_content_type('application/json')->set_output(json_encode(array('status' => 'invalid_request')));
+			return;
 		}
+
+		$wallet = trim((string) $request['wallet']);
+		$folio = trim((string) $request['folio']);
+		if ($wallet === '' || strlen($wallet) > 15 || $folio === '' || strlen($folio) > 15) {
+			$this->output->set_status_header(400);
+			$this->output->set_content_type('application/json')->set_output(json_encode(array('status' => 'invalid_request')));
+			return;
+		}
+
+		$result = $this->M_Escaneo->scanNextTicket(
+			$wallet,
+			$folio,
+			$this->session->userdata('uid')
+		);
+		$this->output->set_content_type('application/json')->set_output(json_encode($result));
 	}
-	function sendEmail($mensaje)
+
+	private function sendEmail($mensaje)
 	{
 
 		$conteo_repos = $this->M_Escaneo->getCountRepos();
@@ -250,44 +207,6 @@ class C_Escaneo extends CI_Controller
 			}
 		}
 	}
-	function dsgfkhgs()
-	{
-		$datos_bd = $this->M_Escaneo->getAllRepos();
-
-		$allData = 'control,folio,cartera<br>';
-		foreach ($datos_bd as $obj) {
-			$allData = $allData . str_pad($obj->control, 5, "0", STR_PAD_LEFT) . ',' . $obj->folios . ',' . $obj->cartera . '<br />';
-		}
-
-		/*  foreach($datos_bd as $key=>$value){
-				 $allData+= $key->control.','.$key->folios.','.$key->cartera.'<br>';
-			  }  */
-		echo $allData;
-	}
-
-	function updateScannedTickets()
-	{
-		$json_raw = file_get_contents('php://input');
-		$json_php = json_decode($json_raw);
-
-		$data['se_escaneo'] = 'SI';
-		$data['id_usuario'] = $this->session->userdata('uid');
-		$this->M_Escaneo->updateScannedTickets($data, $json_php->{'folio'});
-	}
-	function getMinControlTicket()
-	{
-		$json_raw = file_get_contents('php://input');
-		$json_php = json_decode($json_raw);
-		echo $this->M_Escaneo->getMinControlTicket($json_php->{'wallet'});
-	}
-	function getControlTicket()
-	{
-		$json_raw = file_get_contents('php://input');
-		$json_php = json_decode($json_raw);
-		echo $this->M_Escaneo->getControlTicket($json_php->{'folio'});
-	}
-
-
 public function registrarIntentoSalto()
 {
     $json = json_decode($this->input->raw_input_stream, true);

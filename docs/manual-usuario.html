@@ -96,10 +96,10 @@
     <p class="eyebrow">Guía rápida</p><h2>Qué hace el sistema</h2>
     <p>EscaneoSorteos controla el avance de boletos por cartera. El operador carga una cartera, lee sus folios en orden y el sistema registra quién escaneó cada boleto y cuándo. Los administradores también pueden revisar incidencias, exportar reportes, crear usuarios y reemplazar la base de boletos.</p>
     <div class="grid2">
-      <div class="card"><h3>Operador</h3><p>Inicia sesión y usa la estación de escaneo. El lector de códigos funciona como teclado: envía el folio y normalmente pulsa <strong>Enter</strong>.</p></div>
-      <div class="card"><h3>Administrador</h3><p>Además de escanear, puede abrir Reportes, Base de boletos y Usuarios.</p></div>
+      <div class="card"><h3>Escaneo</h3><p>Solo puede usar la estación. El lector de códigos funciona como teclado: envía el folio y normalmente pulsa <strong>Enter</strong>.</p></div>
+      <div class="card"><h3>Administrador</h3><p>Puede escanear, revisar reportes y administrar la base de boletos y las cuentas.</p></div>
     </div>
-    <div class="callout"><strong>Supervisor:</strong> para autorizar una incidencia se usa un token configurado por el administrador. El alias del token identifica quién autorizó el registro en el reporte.</div>
+    <div class="callout"><strong>Supervisor:</strong> su cuenta solo abre Reportes. Para autorizar una incidencia en la estación se usa además un token configurado por el administrador; el alias del token queda en el reporte.</div>
     <h3 style="margin-top:7mm">Contenido</h3>
     <div class="toc">
       <span class="toc-num">02</span><span class="toc-item">Acceso y navegación</span>
@@ -234,9 +234,9 @@
     </ol>
     <table class="table">
       <thead><tr><th>Rol</th><th>Uso</th></tr></thead>
-      <tbody><tr><td>Escaneo</td><td>Acceso a la estación de escaneo.</td></tr><tr><td>Supervisor</td><td>Identifica el perfil; la autorización de incidencias se hace con tokens configurados.</td></tr><tr><td>Admin</td><td>Administración y reportes, además de la operación.</td></tr><tr><td>no_scan</td><td>Cuenta reservada para registros sin operador. No uses el ID 0000 como una cuenta personal.</td></tr></tbody>
+      <tbody><tr><td>Escaneo</td><td>Solo estación de escaneo.</td></tr><tr><td>Supervisor</td><td>Solo consulta Reportes. Para autorizar incidencias se requiere un token válido, aunque el token y el rol son controles distintos.</td></tr><tr><td>Admin</td><td>Acceso completo: estación, reportes, base de boletos y usuarios.</td></tr><tr><td>no_scan</td><td>Cuenta reservada para registros sin operador. No uses el ID 0000 como una cuenta personal.</td></tr></tbody>
     </table>
-    <div class="callout warn"><strong>El rol Supervisor no reemplaza el token.</strong> Para desbloquear una incidencia se necesita un alias y token válidos configurados por el administrador.</div>
+    <div class="callout warn"><strong>El rol Supervisor no habilita la estación.</strong> Los tokens de incidencias solo autorizan registrar un evento cuando una persona con permiso de escaneo está operando.</div>
     <div class="footer"><span>EscaneoSorteos · Auditoría</span><span>07</span></div>
   </section>
 

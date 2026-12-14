@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-REPO_DEFAULT="https://github.com/AnthonyTepach/EscaneoSorteos.git"
+REPO_DEFAULT="https://github.com/overhang1275/EscaneoSorteos.git"
 BRANCH_DEFAULT="main"
 APP_DIR="/opt/escaneo-sorteos"
 TEMP_ENV=""

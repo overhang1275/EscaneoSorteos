@@ -5,6 +5,7 @@ const div_filas = document.getElementById("dabasase_row");
 const lock_screen = document.getElementById("lock");
 const input_wallet = document.getElementById("wallet");
 const input_folio_number = document.getElementById("folio_number");
+let walletRequestInProgress = false;
 //focus
 input_wallet.focus();
 //modal
@@ -53,15 +54,15 @@ input_wallet.addEventListener("keypress", (e) => {
 	}
 });
 
-input_folio_number.addEventListener("keypress", (e) => {
+input_folio_number.addEventListener("keypress", async (e) => {
 	if (e.key === "Enter") {
-		// code for enter
-		//alert("actualizando tabla");
-		//getTicketsPerWallet();
+		e.preventDefault();
 		input_folio_number.disabled = true;
-		validateScannedTickets();
-		input_folio_number.disabled = false;
-		input_folio_number.focus();
+		await scanTicket();
+		if (lock_screen.style.display !== "block" && input_wallet.value) {
+			input_folio_number.disabled = false;
+			input_folio_number.focus();
+		}
 	}
 });
 btn_logout.addEventListener("click", async () => {
@@ -228,11 +229,15 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 // funciones que recuperan informacion de la base de datos.
 async function getTicketsPerWallet() {
-    let colorHex = "";
+    if (walletRequestInProgress) return;
+    const wallet = input_wallet.value.trim();
+    if (!wallet) return;
+    walletRequestInProgress = true;
+    input_wallet.disabled = true;
     try {
         const res = await axios.post(
             "C_Escaneo/getTicketsPerWallet",
-            JSON.stringify({ wallet: input_wallet.value })
+            JSON.stringify({ wallet })
         );
         const json = res.data;
 
@@ -262,31 +267,19 @@ async function getTicketsPerWallet() {
             const fragment = document.createDocumentFragment(); // Fragmento para optimizar el DOM
             json.data.forEach((item) => {
                 const row = document.createElement("tr");
-
-                let colorClass = "has-text-danger-light has-background-danger"; // Por defecto
-                if (item.se_escaneo === "SI") {
-                    colorClass = "has-text-primary-light has-background-primary";
-                } else if (item.se_escaneo === "REPO") {
-                    colorClass = "has-text-link-dark has-background-warning";
-                }
-
-                row.innerHTML = `
-                    <th>${item.control}</th>
-                    <td>${item.folios}<strong></strong></td>
-                    <td>${item.cartera}</td>
-                    <td class="${colorClass}">${item.se_escaneo}</td>
-                    <td>${item.fecha_escaneado}</td>
-                    <td>${item.hora_escaneado}</td>
-                    <td>${item.id_usuario}</td>
-                `;
-
+                row.dataset.folio = String(item.folios);
+                const cells = [item.control, item.folios, item.cartera, item.se_escaneo, item.fecha_escaneado, item.hora_escaneado, item.id_usuario];
+                cells.forEach((value, index) => {
+                    const cell = document.createElement(index === 0 ? "th" : "td");
+                    cell.textContent = value == null ? "" : String(value);
+                    if (index === 3) cell.className = `ticket-status ticket-status--${String(item.se_escaneo).toLowerCase()}`;
+                    row.appendChild(cell);
+                });
                 fragment.appendChild(row);
-                colorHex = item.color; // Se guarda el color solo una vez
             });
 
             div_filas.innerHTML = ""; // Limpiar contenido antes de insertar
             div_filas.appendChild(fragment); // Insertar fragmento optimizado
-            div_filas.insertAdjacentHTML("beforeend", `<style> #color-boleto{ background-color: ${colorHex}; }</style>`);
 
             input_wallet.disabled = true;
             input_folio_number.disabled = false;
@@ -300,6 +293,10 @@ async function getTicketsPerWallet() {
     } catch (error) {
         console.error("Error al obtener los tickets:", error);
         alert("Hubo un error al procesar la solicitud.");
+        input_wallet.disabled = false;
+        input_folio_number.disabled = true;
+    } finally {
+        walletRequestInProgress = false;
     }
 }
 
@@ -366,95 +363,65 @@ async function getTicketsPerWallet() {
 		input_folio_number.disabled = true;
 	}
 }*/
-async function validateScannedTickets() {
-    try {
-        const res = await axios.post("C_Escaneo/validateScannedTickets", {
-            escaneado: input_folio_number.value,
-            wallet: input_wallet.value
-        });
+async function scanTicket() {
+	const wallet = input_wallet.value.trim();
+	const folio = input_folio_number.value.trim();
+	if (!wallet || !folio) return;
 
-        const json = res.data;
-
-        // Verificar si la respuesta es un error
-        if (json.status === "error") {
-            lockScreen("Boleto no se encuentra en esta cartera");
-            console.log("Cartera:", input_wallet.value);
-            console.log("Folio:", input_folio_number.value);
-            return;
-        }
-
-        // Extraer el estado del escaneo
-        const resultado = json[0]?.se_escaneo || "NO"; // Si no hay datos, asumimos "NO"
-
-        if (resultado === "SI") {
-            lockScreen("Boleto escaneado con anterioridad");
-        } else if (resultado === "NO") {
-            updateScannedTickets();
-        }
-    } catch (error) {
-        console.error("Error al validar boleto:", error);
-        lockScreen("Hubo un error al validar el boleto");
-    }
-}
-/*async function validateScannedTickets() {
-	const modal_title_error = document.getElementById("modal_title_error");
-	const res = await axios.post(
-		"C_Escaneo/validateScannedTickets",
-		JSON.stringify({
-			escaneado: input_folio_number.value,
-			wallet: input_wallet.value,
-		})
-	);
-	const json = res.data;
-	if (!json.includes("no found")) {
-		let resultado = "";
-		json.forEach((item, index) => {
-			resultado = json[index].se_escaneo;
-		});
-		if (resultado.includes("SI")) {
-			//alert("Ya se habia escaneado con anterioridad este folio | Revisa armado");
-			lockScreen("Boleto escaneado con anterioridad");
-		}
-		if (resultado.includes("NO")) {
-			updateScannedTickets();
-		}
-	} else {
-		lockScreen("Boleto no se encuentra en esta cartera");
-		console.log(input_wallet.value);
-		console.log(input_folio_number.value);
-	}
-}*/
-
-
-
-async function updateScannedTickets() {
 	try {
-		const wallet = input_wallet.value;
-		const folio = input_folio_number.value;
+		const response = await axios.post("C_Escaneo/scanTicket", { wallet, folio });
+		const result = response.data;
 
-		// Obtener los datos en paralelo para mejorar el rendimiento
-		const [_MINCONTROL, _CONTROL] = await Promise.all([
-			axios.post("C_Escaneo/getMinControlTicket", JSON.stringify({ wallet })),
-			axios.post("C_Escaneo/getControlTicket", JSON.stringify({ folio }))
-		]);
-
-		// Convertir los valores a enteros solo una vez
-		const minControl = parseInt(_MINCONTROL.data);
-		const control = parseInt(_CONTROL.data);
-
-		// Verificar el orden del escaneo
-		if (minControl !== control) {
-			return lockScreen("Hubo un error | Verifica el armado de tu cartera\ndebes escanear en orden");
+		if (result.status === "success") {
+			updateScannedTicketRow(result.ticket);
+			limpiarFolioNumber();
+			const allScanned = Array.from(div_filas.querySelectorAll("tr")).every(
+				(row) => row.cells[3]?.textContent === "SI"
+			);
+			if (allScanned) {
+				input_wallet.disabled = false;
+				input_folio_number.disabled = true;
+				limpiarWallet();
+				div_tabla.style.display = "none";
+				alert("Cartera completa | no puedes escanearla de nuevo");
+			}
+			return;
 		}
 
-		// Si el escaneo es correcto, actualizar el ticket y limpiar campos
-		await axios.post("C_Escaneo/updateScannedTickets", { folio });
-		limpiarFolioNumber();
-		getTicketsPerWallet();
+		if (result.status === "already_scanned") {
+			lockScreen("Boleto escaneado con anterioridad");
+		} else if (result.status === "out_of_order") {
+			lockScreen("Verifica el armado de tu cartera: debes escanear los folios en orden");
+		} else if (result.status === "not_found") {
+			lockScreen("Boleto no se encuentra en esta cartera");
+		} else if (result.status === "replacement") {
+			alert("Este boleto está marcado para reposición. Consulta con supervisión.");
+			limpiarFolioNumber();
+		} else if (result.status === "complete") {
+			input_wallet.disabled = false;
+			input_folio_number.disabled = true;
+			limpiarWallet();
+			div_tabla.style.display = "none";
+			alert("La cartera ya no tiene boletos pendientes de escaneo.");
+		} else {
+			alert("No se pudo confirmar el escaneo. Vuelve a leer el folio.");
+		}
 	} catch (error) {
-		console.error("Error en updateScannedTickets:", error);
-		alert("Ocurrió un error al procesar el ticket. Inténtalo de nuevo.");
+		console.error("Error al registrar el escaneo:", error);
+		alert("No se pudo confirmar el escaneo por un error de conexión. Vuelve a leer el folio.");
 	}
+}
+
+function updateScannedTicketRow(ticket) {
+	const row = Array.from(div_filas.querySelectorAll("tr")).find(
+		(candidate) => candidate.dataset.folio === String(ticket.folios)
+	);
+	if (!row) return;
+	row.cells[3].textContent = ticket.se_escaneo;
+	row.cells[3].className = "ticket-status ticket-status--si";
+	row.cells[4].textContent = ticket.fecha_escaneado;
+	row.cells[5].textContent = ticket.hora_escaneado;
+	row.cells[6].textContent = ticket.id_usuario;
 }
 
 window.onbeforeunload = function () {

@@ -1,3 +1,4 @@
+<?php $current_role = $this->session->userdata('tipo'); ?>
 <nav class="navbar" role="navigation" aria-label="main navigation">
     <div class="navbar-brand">
         <a class="navbar-item" href="<?= html_escape(app_url('Dashboard')) ?>">
@@ -18,15 +19,19 @@
 
     <div id="navMenu" class="navbar-menu">
         <div class="navbar-start">
-            <a class="navbar-item <?= $active_nav === 'scan' ? 'is-active' : '' ?>" href="<?= html_escape(app_url('Dashboard')) ?>">
-                <span class="icon"><i class="fas fa-qrcode"></i></span>
-                <span>Escanear</span>
-            </a>
-            <a class="navbar-item <?= $active_nav === 'reports' ? 'is-active' : '' ?>" href="<?= html_escape(app_url('Reportes')) ?>">
-                <span class="icon"><i class="fas fa-bug"></i></span>
-                <span>Reportes</span>
-            </a>
-            <?php if ($this->session->userdata('tipo') === 'Admin'): ?>
+            <?php if (in_array($current_role, array('Escaneo', 'Admin'), true)): ?>
+                <a class="navbar-item <?= $active_nav === 'scan' ? 'is-active' : '' ?>" href="<?= html_escape(app_url('Dashboard')) ?>">
+                    <span class="icon"><i class="fas fa-qrcode"></i></span>
+                    <span>Escanear</span>
+                </a>
+            <?php endif; ?>
+            <?php if (in_array($current_role, array('supervisor', 'Admin'), true)): ?>
+                <a class="navbar-item <?= $active_nav === 'reports' ? 'is-active' : '' ?>" href="<?= html_escape(app_url('Reportes')) ?>">
+                    <span class="icon"><i class="fas fa-bug"></i></span>
+                    <span>Reportes</span>
+                </a>
+            <?php endif; ?>
+            <?php if ($current_role === 'Admin'): ?>
                 <a class="navbar-item <?= $active_nav === 'database' ? 'is-active' : '' ?>" href="<?= html_escape(app_url('BaseDatos')) ?>">
                     <span class="icon"><i class="fas fa-database"></i></span>
                     <span>Base de boletos</span>

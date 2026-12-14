@@ -25,8 +25,14 @@ class Welcome extends CI_Controller
 		parent::__construct();
 
 		if ($this->session->userdata('login')) {
-			//redirect(app_url());
-			redirect(app_url('Dashboard'));
+			$role = $this->session->userdata('tipo');
+			if ($role === 'supervisor') {
+				redirect(app_url('Reportes'));
+			} elseif (in_array($role, array('Escaneo', 'Admin'), true)) {
+				redirect(app_url('Dashboard'));
+			} else {
+				$this->session->sess_destroy();
+			}
 		}
 	}
 

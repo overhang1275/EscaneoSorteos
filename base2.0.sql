@@ -86,6 +86,9 @@ CREATE TABLE IF NOT EXISTS `tb_tickets` (
   `hora_escaneado` time DEFAULT '00:00:00',
   PRIMARY KEY (`folios`),
   UNIQUE KEY `control` (`control`),
+  KEY `idx_tb_tickets_cartera_control` (`cartera`,`control`),
+  KEY `idx_tb_tickets_cartera_estado_control` (`cartera`,`se_escaneo`,`control`),
+  KEY `idx_tb_tickets_cartera_boleto` (`cartera`,`boleto`),
   KEY `FK_tb_tickets_tb_usuarios` (`id_usuario`) USING BTREE,
   CONSTRAINT `FK_tb_tickets_tb_usuarios_copy` FOREIGN KEY (`id_usuario`) REFERENCES `tb_usuarios` (`id_usuario`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci;

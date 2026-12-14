@@ -53,7 +53,6 @@
                             <select id="role" name="role" required>
                                 <option value="Escaneo">Escaneo</option>
                                 <option value="supervisor">Supervisor</option>
-                                <option value="no_scan">Sin escaneo</option>
                                 <option value="Admin">Administrador</option>
                             </select>
                         </div>
