@@ -1,64 +1,24 @@
-<?php
-defined('BASEPATH') OR exit('No direct script access allowed');
-?><!DOCTYPE html>
-<html lang="en">
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+<!DOCTYPE html>
+<html lang="es">
 <head>
-<meta charset="utf-8">
-<title>404 Page Not Found</title>
-<style type="text/css">
-
-::selection { background-color: #E13300; color: white; }
-::-moz-selection { background-color: #E13300; color: white; }
-
-body {
-	background-color: #fff;
-	margin: 40px;
-	font: 13px/20px normal Helvetica, Arial, sans-serif;
-	color: #4F5155;
-}
-
-a {
-	color: #003399;
-	background-color: transparent;
-	font-weight: normal;
-}
-
-h1 {
-	color: #444;
-	background-color: transparent;
-	border-bottom: 1px solid #D0D0D0;
-	font-size: 19px;
-	font-weight: normal;
-	margin: 0 0 14px 0;
-	padding: 14px 15px 10px 15px;
-}
-
-code {
-	font-family: Consolas, Monaco, Courier New, Courier, monospace;
-	font-size: 12px;
-	background-color: #f9f9f9;
-	border: 1px solid #D0D0D0;
-	color: #002166;
-	display: block;
-	margin: 14px 0 14px 0;
-	padding: 12px 10px 12px 10px;
-}
-
-#container {
-	margin: 10px;
-	border: 1px solid #D0D0D0;
-	box-shadow: 0 0 8px #D0D0D0;
-}
-
-p {
-	margin: 12px 15px 12px 15px;
-}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Página no encontrada | EscaneoSorteos</title>
+    <link rel="stylesheet" href="<?= html_escape(app_url('assets/css/normalize.min.css')) ?>">
+    <link rel="stylesheet" href="<?= html_escape(app_url('assets/css/bulma.min.css')) ?>">
+    <link rel="stylesheet" href="<?= html_escape(app_url('assets/css/app-redesign.css')) ?>">
 </head>
-<body>
-	<div id="container">
-		<h1><?php echo $heading; ?></h1>
-		<?php echo $message; ?>
-	</div>
+<body class="app-screen ci-error-screen">
+    <main class="ci-error-shell">
+        <a class="ci-error-brand" href="<?= html_escape(app_url()) ?>"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 9h26v22H7zM12 14v12m4-12v12m4-12v12m4-12v12m4-12v12" /></svg></span><span>EscaneoSorteos</span></a>
+        <section class="ci-error-panel">
+            <p class="ci-error-code">404 · PÁGINA NO ENCONTRADA</p>
+            <h1><?php echo $heading; ?></h1>
+            <div class="ci-error-message"><?php echo $message; ?></div>
+            <a class="button is-primary" href="<?= html_escape(app_url()) ?>">Volver al inicio <span aria-hidden="true">→</span></a>
+        </section>
+        <p class="ci-error-footer">EscaneoSorteos · Sistema de control de folios</p>
+    </main>
 </body>
 </html>

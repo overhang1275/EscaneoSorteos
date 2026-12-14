@@ -25,8 +25,8 @@ class Welcome extends CI_Controller
 		parent::__construct();
 
 		if ($this->session->userdata('login')) {
-			//redirect(base_url());
-			redirect(base_url('Dashboard'));
+			//redirect(app_url());
+			redirect(app_url('Dashboard'));
 		}
 	}
 

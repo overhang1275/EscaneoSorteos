@@ -1,0 +1,50 @@
+services:
+  web:
+    build: .
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    environment:
+      CI_ENV: "${CI_ENV:-development}"
+      BASE_URL: "${BASE_URL:-http://localhost:8080/}"
+      CI_SESSION_SAVE_PATH: "${CI_SESSION_SAVE_PATH:-/tmp}"
+      DB_HOST: "${DB_HOST:-db}"
+      DB_USER: "${DB_USER:-codeigniter}"
+      DB_PASSWORD: "${DB_PASSWORD:-local-dev-password}"
+      DB_NAME: "${DB_NAME:-ITSON_07_2026}"
+      DB_ENCRYPT: "${DB_ENCRYPT:-false}"
+      SMTP_HOST: "${SMTP_HOST:-smtp.office365.com}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASS: "${SMTP_PASS:-}"
+      REPOSICIONES_EMAIL_TO: "${REPOSICIONES_EMAIL_TO:-}"
+      SCANNER_OVERRIDE_TOKENS: "${SCANNER_OVERRIDE_TOKENS:-}"
+      INITIAL_ADMIN_USER: "${INITIAL_ADMIN_USER:-}"
+      INITIAL_ADMIN_PASSWORD: "${INITIAL_ADMIN_PASSWORD:-}"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD:-local-root-password}"
+      MARIADB_DATABASE: "${DB_NAME:-ITSON_07_2026}"
+      MARIADB_USER: "${DB_USER:-codeigniter}"
+      MARIADB_PASSWORD: "${DB_PASSWORD:-local-dev-password}"
+    ports:
+      - "127.0.0.1:${DB_PORT:-3307}:3306"
+    volumes:
+      - mariadb_base2_data:/var/lib/mysql
+      - ./base2.0.sql:/seed/base2.0.sql:ro
+      - ./docker/mariadb/10-import-base.sh:/docker-entrypoint-initdb.d/10-import-base.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping --protocol=socket -uroot -p\"$${MARIADB_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  mariadb_base2_data:

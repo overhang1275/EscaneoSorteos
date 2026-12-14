@@ -18,10 +18,10 @@ close_button.addEventListener('click',() =>{
 
 boton.addEventListener('click', async () => {
 	if (user.value.length > 0 && pass.value.length > 0) {
-		const res = await axios.post('loguear',{user:user.value,pass:pass.value});
+		const res = await axios.post(boton.dataset.loginUrl,{user:user.value,pass:pass.value});
 		if(res.data.includes('Redireccionando')){
 			notificationSucces(res.data);
-			window.location.replace('https://computerforms.com.mx/EscaneoSorteos/Dashboard');
+			window.location.replace(boton.dataset.dashboardUrl);
 		}else{
 			notificationDanger(res.data);
 		}

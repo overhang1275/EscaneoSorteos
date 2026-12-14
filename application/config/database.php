@@ -75,10 +75,10 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',
-	'username' => 'tec',
-	'password' => 'REMOVED',
-	'database' => 'Sorteos_2021',
+	'hostname' => getenv('DB_HOST') ?: 'localhost',
+	'username' => getenv('DB_USER') ?: 'tec',
+	'password' => getenv('DB_PASSWORD') ?: 'REMOVED',
+	'database' => getenv('DB_NAME') ?: 'ITSON_07_2026',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,
@@ -88,7 +88,9 @@ $db['default'] = array(
 	'char_set' => 'utf8',
 	'dbcollat' => 'utf8_general_ci',
 	'swap_pre' => '',
-	'encrypt' => TRUE,
+	'encrypt' => getenv('DB_ENCRYPT') === FALSE
+		? TRUE
+		: filter_var(getenv('DB_ENCRYPT'), FILTER_VALIDATE_BOOLEAN),
 	'compress' => TRUE,
 	'stricton' => FALSE,
 	'failover' => array(),

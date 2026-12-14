@@ -30,3 +30,5 @@ user_guide_src/cilexer/pycilexer.egg-info/*
 /tests/tests/
 /tests/results/
 escaneo-sorteos-next/
+.env
+base_completa.sql

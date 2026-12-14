@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.docker.example
+node_modules
+.DS_Store
+*.log
+.vscode
+.idea
+escaneo-sorteos-next
+repomix-output.xml
+base_completa.sql
+application/logs/*
+application/cache/*

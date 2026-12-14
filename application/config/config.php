@@ -23,8 +23,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | a PHP script and you can easily do that on your own.
 |
 */
-$config['base_url'] = 'https://computerforms.com.mx/EscaneoSorteos/';
-
+$config['base_url'] = rtrim(getenv('BASE_URL') ?: 'http://localhost:8080', '/') . '/';
 /*
 |--------------------------------------------------------------------------
 | Index File
@@ -380,7 +379,7 @@ $config['encryption_key'] = 'evgR6!7vDqzt!%xvG85HDaxPEx#@zW2STGkjGDQgit!%H^*G8!2
 $config['sess_driver'] = 'files';
 $config['sess_cookie_name'] = 'ci_session';
 $config['sess_expiration'] = 0;
-$config['sess_save_path'] = NULL;
+$config['sess_save_path'] = getenv('CI_SESSION_SAVE_PATH') ?: sys_get_temp_dir();
 $config['sess_match_ip'] = TRUE;
 $config['sess_time_to_update'] = 300;
 $config['sess_regenerate_destroy'] = FALSE;

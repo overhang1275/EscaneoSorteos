@@ -2,10 +2,10 @@
 
 $config = array(
     'protocol' => 'smtp', // 'mail', 'sendmail', or 'smtp'
-    'smtp_host' => 'smtp.office365.com', 
-    'smtp_port' => 587,
-    'smtp_user' => 'anthony.t@computerforms.com.mx',
-    'smtp_pass' => 'cha*re*axutR7wu_',
+    'smtp_host' => getenv('SMTP_HOST') ?: 'smtp.office365.com',
+    'smtp_port' => getenv('SMTP_PORT') ?: 587,
+    'smtp_user' => getenv('SMTP_USER') ?: '',
+    'smtp_pass' => getenv('SMTP_PASS') ?: '',
     'smtp_crypto' => 'tls', //can be 'ssl' or 'tls' for example
     'mailtype' => 'html', //plaintext 'text' mails or 'html'
     'smtp_timeout' => '4', //in seconds
