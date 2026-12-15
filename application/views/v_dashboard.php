@@ -31,11 +31,12 @@
                         <div class="control">
                             <input id="type_error" class="input" type="text" autocomplete="off" placeholder="Escanea una etiqueta o elige abajo">
                         </div>
-                        <p class="scanner-error-hint">Puedes escanear el código de barras habitual o seleccionar la incidencia en pantalla.</p>
+                        <p class="scanner-error-hint">Elige el motivo que describa lo ocurrido o escanea su etiqueta.</p>
                         <div class="scanner-error-choices" role="group" aria-label="Selecciona el tipo de incidencia">
-                            <?php foreach (array('Daño', 'Acomodo', 'VDuplicado', 'FDuplicado', 'Lectura') as $errorType) { ?>
+                            <?php foreach ($scanner_incidents as $errorType => $description) { ?>
                                 <button type="button" class="scanner-error-choice" data-error-value="<?= html_escape($errorType) ?>" aria-pressed="false">
                                     <?= html_escape($errorType) ?>
+                                    <span class="scanner-error-choice-description"><?= html_escape($description) ?></span>
                                 </button>
                             <?php } ?>
                         </div>

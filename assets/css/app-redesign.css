@@ -113,6 +113,9 @@ body.app-screen {
 .scanner-error-hint { margin: 8px 0 12px; color: var(--app-muted); font-size: 13px; line-height: 1.55; }
 .scanner-error-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .scanner-error-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     min-height: 48px;
     padding: 9px 12px;
     color: var(--app-ink);
@@ -124,6 +127,7 @@ body.app-screen {
     text-align: left;
     transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
+.scanner-error-choice-description { font-size: 11px; font-weight: 400; line-height: 1.4; opacity: .82; }
 .scanner-error-choice:hover { border-color: var(--app-teal); }
 .scanner-error-choice[aria-pressed="true"] { color: #fff; background: var(--app-teal-deep); border-color: var(--app-teal-deep); }
 .screen-scan .scan-container, .screen-scan .scan-results, .screen-report .scan-container {

@@ -4,10 +4,13 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 class C_Escaneo extends CI_Controller
 {
+	private $incidenceTypes = array();
 
 	function __construct()
 	{
 		parent::__construct();
+		$this->config->load('scanner');
+		$this->incidenceTypes = $this->config->item('scanner_incidents') ?: array();
 
 		if (!$this->session->userdata('login')) {
 			redirect(app_url());
@@ -24,7 +27,7 @@ class C_Escaneo extends CI_Controller
 	}
 	public function index()
 	{
-		$this->load->view('v_dashboard');
+		$this->load->view('v_dashboard', array('scanner_incidents' => $this->incidenceTypes));
 	}
 
 	function unlockScreen()
@@ -37,60 +40,65 @@ class C_Escaneo extends CI_Controller
 			return;
 		}
 
-		$contrasenias = $this->getSupervisorTokens();
-
-		$data = [
-			'tipo_error' => $json_php->error ?? "",
-			'id_usuario' => $this->session->userdata('uid'),
-			'cartera_escaneada' => $json_php->wallet ?? "",
-			'folio_escaneado' => $json_php->ticket ?? ""
-		];
-
-		// Validar que los datos no estén vacíos
-		if (empty($data['tipo_error']) || empty($data['cartera_escaneada']) || empty($data['folio_escaneado'])) {
-			echo json_encode(["status" => "error", "message" => "Faltan datos obligatorios"]);
+		$type = trim((string) ($json_php->error ?? ''));
+		$wallet = trim((string) ($json_php->wallet ?? ''));
+		$folio = trim((string) ($json_php->ticket ?? ''));
+		if (!array_key_exists($type, $this->incidenceTypes)) {
+			echo json_encode(array('status' => 3, 'message' => 'Tipo de incidencia inválido'));
+			return;
+		}
+		if ($wallet === '' || strlen($wallet) > 15 || $folio === '' || strlen($folio) > 15) {
+			echo json_encode(array('status' => 3, 'message' => 'Faltan datos obligatorios'));
 			return;
 		}
 
-		$contadorE = $this->M_Escaneo->existFolioinWallet($data['folio_escaneado'], $data['cartera_escaneada']);
-		$res = 3; // Código por defecto (error)
-
-		if ($contadorE == 10 && in_array($data['tipo_error'], ['Daño', 'Acomodo', 'VDuplicado', 'FDuplicado','Lectura', 'acomodo', 'vduplicado', 'fduplicado','lectura','acomodo'])) {
-			$authorized = false;
-			foreach ($contrasenias as $user => $pass) {
-				if ($json_php->token === $pass) {
-					$data['desbloqueo'] = $user;
-					$this->M_Escaneo->insertErrorData($data);
-					$res = 1;
-					$authorized = true;
-					break;
-				}
-			}
-
-			// Solo solicitar reposición después de validar un token.
-			if ($authorized && $data['tipo_error'] === 'Daño') {
-				$data2 = [
-					'id_usuario' => $data['id_usuario'],
-					'cartera_solicitada' => $data['cartera_escaneada'],
-					'folio_disparador' => $data['folio_escaneado']
-				];
-				$this->M_Escaneo->updateFail($data['cartera_escaneada'], $data['folio_escaneado']);
-				$this->M_Escaneo->insertReposData($data2);
-				$this->sendEmail("Solicito la reposición de los boletos\n");
-				$res = 4;
-			}
-		} elseif ($contadorE == 0) {
-			foreach ($contrasenias as $user => $pass) {
-				if ($json_php->token === $pass) {
-					$data['desbloqueo'] = $user;
-					$this->M_Escaneo->insertErrorData($data);
-					$res = 1;
-					break;
-				}
-			}
+		$alias = $this->findSupervisorAlias($this->getSupervisorTokens(), (string) ($json_php->token ?? ''));
+		if ($alias === NULL) {
+			echo json_encode(array('status' => 2, 'message' => 'Token inválido'));
+			return;
 		}
 
-		echo json_encode(["status" => $res]);
+		$data = array(
+			'tipo_error' => $type,
+			'id_usuario' => $this->session->userdata('uid'),
+			'cartera_escaneada' => $wallet,
+			'folio_escaneado' => $folio,
+			'desbloqueo' => $alias
+		);
+		$ticketCount = $this->M_Escaneo->existFolioinWallet($folio, $wallet);
+		$status = 3;
+
+		if ($ticketCount === 10 || $ticketCount === 0) {
+			$this->M_Escaneo->insertErrorData($data);
+			$status = 1;
+		}
+
+		// El daño físico sí genera reposición; las otras incidencias solo se registran.
+		if ($ticketCount === 10 && $type === 'Daño') {
+			$replacement = array(
+				'id_usuario' => $data['id_usuario'],
+				'cartera_solicitada' => $wallet,
+				'folio_disparador' => $folio
+			);
+			$this->M_Escaneo->updateFail($wallet, $folio);
+			$this->M_Escaneo->insertReposData($replacement);
+			$this->sendEmail("Solicito la reposición de los boletos\n");
+			$status = 4;
+		}
+
+		echo json_encode(array('status' => $status));
+	}
+	private function findSupervisorAlias($tokens, $providedToken)
+	{
+		if ($providedToken === '') {
+			return NULL;
+		}
+		foreach ($tokens as $alias => $token) {
+			if (hash_equals((string) $token, $providedToken)) {
+				return $alias;
+			}
+		}
+		return NULL;
 	}
 	private function getSupervisorTokens()
 	{

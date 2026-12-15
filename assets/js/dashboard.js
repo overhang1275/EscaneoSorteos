@@ -82,6 +82,7 @@ pass_super.addEventListener("keypress", (tecla) => {
 });
 
 const errorChoiceButtons = Array.from(document.querySelectorAll(".scanner-error-choice"));
+const validIncidentReasons = new Set(errorChoiceButtons.map((button) => button.dataset.errorValue));
 const submitScanErrorButton = document.getElementById("submit_scan_error");
 submitScanErrorButton.addEventListener("click", submitScanError);
 
@@ -111,8 +112,8 @@ type_error.addEventListener("keypress", (tecla) => {
 });
 
 async function submitScanError() {
-	if (!pass_super.value.trim() || !type_error.value.trim() || !input_folio_number.value.trim() || !input_wallet.value.trim()) {
-		alert("Completa el token del supervisor y selecciona el tipo de incidencia.");
+	if (!pass_super.value.trim() || !validIncidentReasons.has(type_error.value.trim()) || !input_folio_number.value.trim() || !input_wallet.value.trim()) {
+		alert("Completa el token del supervisor y selecciona Daño, Acomodo o Lectura.");
 		if (!type_error.value.trim()) type_error.focus();
 		else pass_super.focus();
 		return;
